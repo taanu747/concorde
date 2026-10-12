@@ -648,9 +648,9 @@ const updateAircraft = async () => {
     await fetchAndRender('/api/data');
 };
 
-// Initial fetch and set interval for polling every 3 seconds (reduces bandwidth by 66%)
+// Initial fetch and set interval for polling every 5 seconds (aligns with feeder rate and saves bandwidth)
 updateAircraft();
-setInterval(updateAircraft, 3000);
+setInterval(updateAircraft, 5000);
 
 // Set up UI Event listeners for Time Travel
 const historySubmitBtn = document.getElementById('history-submit-btn');
