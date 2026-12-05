@@ -1,9 +1,9 @@
-// Initialize Map
+// start map
 // originally it started in NYC but i changed it to be local so i can se the data cause ny is too far away
 
 const map = L.map('map', { minZoom: 5 }).setView([42.485, -71.4328], 10);
 
-// Define CartoDB maps
+// define cartoDB maps
 const mapOptions = {
     attribution: '&copy; OpenStreetMap &copy; CARTO',
     subdomains: 'abcd',
@@ -17,7 +17,7 @@ const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x
 
 lightTiles.addTo(map);
 
-// Define Live Weather Radar Layer (IEM NEXRAD Precipitation)
+// Define NEXRAD weather layer
 const nexrad = L.tileLayer('https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png', {
     format: 'image/png',
     transparent: true,
@@ -155,14 +155,14 @@ const drawWindVectors = (plane) => {
         windVectorLayer.addLayer(head);
     };
 
-    // Darker grey for Track, Lighter grey for Heading
+    // dark grey for Track, light grey for Heading
     const darkGrey = isDarkTheme ? '#475569' : '#334155';
     const lightGrey = isDarkTheme ? '#e2e8f0' : '#94a3b8';
 
-    // 1. Track vector (Darker Grey) - actual ground movement path
+    // 1. Track vector (dark grey) - actual ground movement path
     createVectorArrow(track, darkGrey, `Track: ${track}° (Ground Path)`);
 
-    // 2. Heading vector (Lighter Grey) - direction plane nose is pointing into crosswind
+    // 2. Heading vector (light grey) - direction plane nose is pointing into crosswind
     createVectorArrow(heading, lightGrey, `Heading: ${heading}° (Aircraft Nose)`);
 };
 
@@ -189,13 +189,13 @@ map.on('popupopen', async (e) => {
             drawPrediction(plane);
             drawWindVectors(plane);
 
-            // Asynchronously fetch Origin/Destination route data without locking map loop
+            // asynchronously fetch Origin/Destination route data without locking map loop
             const callsign = (plane.flight || '').trim();
             if (callsign && !plane.routeFetched) {
-                // Instantly lock the switch so that if the network fails/throws, we don't infinitely retry and crash the Mac's socket pool!
+                // instantly lock the switch so that if the network fails/throws, don't infinitely retry and crash macs socket pool
                 plane.routeFetched = true;
 
-                // Instantly update the HTML DOM to say "Fetching..." before the API returns
+                // instantly update the HTML DOM to say "Fetching..." before the API returns
                 const routeDiv = document.getElementById(`route-${plane.hex}`);
                 if (routeDiv) routeDiv.innerHTML = `<span class="stat-label">Route</span><span class="stat-value" style="color:#94a3b8">Fetching...</span>`;
 
@@ -238,11 +238,11 @@ map.on('popupclose', () => {
     selectedHex = null;
 });
 
-// Flag zooming so we don't break smooth CSS plane gliding when panning/zooming
+// flag zooming so smooth glide doesnt break when zooming
 map.on('zoomstart', () => document.body.classList.add('is-zooming'));
 map.on('zoomend', () => setTimeout(() => document.body.classList.remove('is-zooming'), 250));
 
-// Major local airports for landing predictions
+// Major local airports for landing predictions (can be innacurrate but better than nothing)
 const LOCAL_AIRPORTS = [
     { id: 'BOS', name: 'Boston Logan', lat: 42.3656, lon: -71.0096, maxAlt: 18000, radius: 75 },
     { id: 'BED', name: 'Hanscom Field', lat: 42.4700, lon: -71.2895, maxAlt: 8000, radius: 20 },
@@ -312,7 +312,7 @@ const drawPrediction = (plane) => {
         [plane.lat, plane.lon],
         [targetLat, targetLon]
     ], {
-        color: isDarkTheme ? '#10b981' : '#94a3b8', // neon green in retro mode, else gray
+        color: isDarkTheme ? '#10b981' : '#94a3b8', // matrix green in dark mode, else gray
         weight: 2,
         dashArray: '6, 6',
         opacity: 0.8
@@ -340,7 +340,7 @@ const getAltitudeColor = (alt) => {
 
 const getPlaneColor = (alt) => {
     if (isDarkTheme) {
-        return { hex: '#10b981', str: '%2310b981', strokeStr: '%23064e3b' }; // Retro matrix green
+        return { hex: '#10b981', str: '%2310b981', strokeStr: '%23064e3b' }; // tuff matrix green 
     }
     return getAltitudeColor(alt);
 };
@@ -396,7 +396,7 @@ const createRotatedPlaneIcon = (plane, heading, planeType, alt) => {
 
     return L.divIcon({
         className: 'custom-plane-icon' + glowClass,
-        // We use our custom upright SVGs, so 0 degrees is True North. No need to subtract 45.
+        // used our custom upright SVGs, so 0 degrees is True North. No need to subtract 45.
         html: `<div class="plane-icon" style="transform: rotate(${heading || 0}deg); background-image: url('${svgDataUri}');"></div>`,
         iconSize: [32, 32],
         iconAnchor: [16, 16],
@@ -919,7 +919,7 @@ async function loadAircraftHistory(hex, callsign) {
         const latestPos = [latestPoint.lat, latestPoint.lon];
         map.flyTo(latestPos, 11, { duration: 1.5 });
 
-        // If we have the live marker, open its popup
+        // if we have the live marker, open its popup
         if (aircraftMarkers[hex]) {
             aircraftMarkers[hex].openPopup();
         } else {

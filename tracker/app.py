@@ -71,8 +71,8 @@ def get_latest_payload_data(conn):
 app = Flask(__name__)
 FEEDER_SECRET = os.environ.get("FEEDER_SECRET", "changeme")
 
-# The path to the aircraft.json file that dump1090 creates.
-# Make sure to run dump1090 in the same directory, or update this path!
+# the path to the aircraft.json file that dump1090 creates
+# make sure to run dump1090 in the same directory, or update this path
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 AIRCRAFT_FILE = os.path.join(BASE_DIR, 'history', 'aircraft.json')
 DB_FILE = os.path.join(BASE_DIR, 'aircraftDatabase.csv')
@@ -217,7 +217,7 @@ def init_db():
                 ''')
                 conn.commit()
             
-            # Safely add missing columns (takes < 1ms)
+            # safely add missing columns (takes < 1ms)
             alter_cols = [
                 ("speed", "REAL"),
                 ("track", "REAL"),
@@ -252,7 +252,7 @@ def create_indexes_background():
             with get_db_connection() as conn:
                 cursor = conn.cursor()
                 indexes = [
-                    # Single-column basic lookups
+                    # single column basic lookups
                     'CREATE INDEX IF NOT EXISTS idx_hex ON aircraft_history(hex)',
                     'CREATE INDEX IF NOT EXISTS idx_callsign ON aircraft_history(callsign)',
                     'CREATE INDEX IF NOT EXISTS idx_timestamp ON aircraft_history(timestamp DESC)',
@@ -263,7 +263,7 @@ def create_indexes_background():
                     'CREATE INDEX IF NOT EXISTS idx_model ON aircraft_history(model)',
                     'CREATE INDEX IF NOT EXISTS idx_track_diff ON aircraft_history(track_diff)',
 
-                    # Composite indexes: optimize 7-day timestamp range filtering combined with sorting/grouping
+                    # composite indexes: optimize 7-day timestamp range filtering combined with sorting/grouping
                     # 1. idx_hex_ts: Eliminates in-memory filesort when plotting flight path trajectories for a plane
                     'CREATE INDEX IF NOT EXISTS idx_hex_ts ON aircraft_history(hex, timestamp ASC)',
                     # 2. idx_ts_alt: Accelerates 7-day lowest altitude queries
@@ -286,7 +286,7 @@ def create_indexes_background():
                 db_indexes_created = True
         except Exception as e:
             print(f"Background indexing notice: {e}")
-# AviationStack API Configuration 
+# AviationStack API Configuration, its probably useless bc i dont think it works anymore :( 
 AVIATIONSTACK_API_KEY = "f6f24b7474f05dbbfe61a7fefcd0fef4"
 flight_route_cache = {}
 
@@ -349,7 +349,7 @@ def get_flight_route(flight_iata):
 @app.route('/')
 def index():
     """Serve the main map page."""
-    # Pass a timestamp parameter to bust browser cache for static files
+    # Pass a timestamp parameter 
     return render_template('index.html', ts=int(time.time()))
 
 @app.route('/api/update', methods=['POST'])
@@ -379,7 +379,7 @@ def update_aircraft_data():
                 if DB_TYPE == "postgres": insert_q = insert_q.replace("?", "%s")
                 cursor.execute(insert_q, (payload_str,))
 
-            # Fetch metadata map for aircraft hexes using the single existing cursor
+            # Fetch metadata map for aircraft hexes using the existing cursor
             hexes = [p.get('hex', '').lower() for p in payload['aircraft'] if p.get('hex')]
             metadata_map = {}
             if hexes:
@@ -404,7 +404,7 @@ def update_aircraft_data():
                 if seen < 15:
                     hex_code = plane.get('hex', '').lower()
                     
-                    # 60-second sampling: Only insert to history once per minute per aircraft
+                    # 60-second sampling : only insert to history once per minute per aircraft
                     now = time.time()
                     with _history_lock:
                         last_save = _last_history_save.get(hex_code, 0)
@@ -451,14 +451,14 @@ def update_aircraft_data():
                     if lat is not None and lon is not None:
                         cursor.execute(hist_query, (hex_code, callsign, lat, lon, altitude, heading, speed, track, track_diff, operator, model, is_mili))
             
-            # Cleanup old data (> 7 days) periodically (1% of requests) to prevent DB lock contention
+            # cleanup old data (> 7 days) periodically (1% of requests) to prevent DB lock 
             if random.random() < 0.01:
                 cutoff = time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(time.time() - 7 * 86400))
                 del_query = "DELETE FROM aircraft_history WHERE timestamp <= ?"
                 if DB_TYPE == "postgres": del_query = del_query.replace("?", "%s")
                 cursor.execute(del_query, (cutoff,))
                 
-                # Cleanup memory cache for planes that left the area
+                # cleanup memory cache for planes that left the area
                 now = time.time()
                 with _history_lock:
                     stale_hexes = [h for h, t in _last_history_save.items() if now - t > 3600]
@@ -614,7 +614,7 @@ def get_heatmap_data():
                 '''
                 raw_results = execute_query(conn, query_sql, (cutoff,))
 
-            # Format as [lat, lon, intensity] array for leaflet.heat
+            # format as [lat, lon, intensity] array for leaflet.heat
             results = [[row['r_lat'], row['r_lon'], row['intensity']] for row in raw_results]
             with _analytics_cache_lock:
                 _heatmap_cache = results
@@ -630,7 +630,7 @@ def get_historical_aircraft_data():
     if not target_time_str:
         return jsonify({"error": "No timestamp provided"}), 400
         
-    # Standardize HTML datetime-local format: 'YYYY-MM-DDTHH:MM' -> 'YYYY-MM-DD HH:MM:00'
+    # standardize html datetime-local format: 'YYYY-MM-DDTHH:MM' -> 'YYYY-MM-DD HH:MM:00'
     target_time_str = target_time_str.replace('T', ' ')
     if len(target_time_str) == 16:  # YYYY-MM-DD HH:MM
         target_time_str += ":00"
@@ -642,7 +642,7 @@ def get_historical_aircraft_data():
         except ValueError:
             dt = datetime.datetime.strptime(target_time_str, "%Y-%m-%d %H:%M")
             
-        # Configurable query window interval (seconds) via query param or env variable, fallback to 30s
+        # configurable query window interval (seconds) via query param or env variable, fallback to 30s
         try:
             interval_secs = int(request.args.get('interval') or os.environ.get('HISTORICAL_INTERVAL_SECONDS', 30))
         except ValueError:
@@ -712,7 +712,7 @@ def get_analytics_dashboard():
         with get_db_connection() as conn:
             cutoff_7d = time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(time.time() - 7 * 86400))
             
-            # 1. Lowest aircraft flown
+            # 1. lowest aircraft flown
             lowest = None
             try:
                 if DB_TYPE == "postgres":
@@ -747,7 +747,7 @@ def get_analytics_dashboard():
             except Exception as e:
                 print(f"Analytics lowest query error: {e}")
 
-            # 2. Fastest aircraft flown
+            # 2. fastest aircraft flown
             fastest = None
             try:
                 if DB_TYPE == "postgres":
@@ -782,7 +782,7 @@ def get_analytics_dashboard():
             except Exception as e:
                 print(f"Analytics fastest query error: {e}")
 
-            # 3. Busiest hour of the day (UTC)
+            # 3. busiest hour of the day in utc
             busiest = {"hour_utc": "14", "flight_count": 0}
             try:
                 if DB_TYPE == "postgres":
@@ -887,7 +887,7 @@ def get_analytics_dashboard():
             except Exception as e:
                 print(f"Analytics drift/alt batch query error: {e}")
 
-            # 5. Top 5 Operators / Airlines
+            # 5. top 5 airlines
             top_airlines = []
             try:
                 if DB_TYPE == "postgres":
@@ -922,7 +922,7 @@ def get_analytics_dashboard():
             except Exception as e:
                 print(f"Analytics top_airlines query error: {e}")
 
-            # 6. Top 5 Aircraft Models (Mapped to common friendly names)
+            # 6. Top 5 Aircraft Models (in common names)
             top_models = []
             try:
                 if DB_TYPE == "postgres":

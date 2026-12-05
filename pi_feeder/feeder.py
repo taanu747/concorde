@@ -8,7 +8,7 @@ def main():
     parser = argparse.ArgumentParser(description="Push Raspberry Pi dump1090 data to Cloud backend.")
     parser.add_argument("--target-url", required=True, help="your backend URL (https://[YOUR-BACKEND-URL])")
     parser.add_argument("--secret", required=True, help="Secret token for authentication")
-    # By default, dump1090-fa writes its live JSON to the Raspberry Pi's RAM disk
+    # by default, dump1090-fa writes its live JSON to the Raspberry Pi's RAM disk
     parser.add_argument("--source-file", default="/run/dump1090-fa/aircraft.json", help="Local dump1090 JSON file path")
     parser.add_argument("--interval", type=float, default=5.0, help="Polling interval in seconds")
     args = parser.parse_args()
@@ -32,7 +32,7 @@ def main():
 
             plane_count = len(data.get("aircraft", []))
                 
-            # Push data to cloud backend
+            # push data to cloud backend
             response = requests.post(
                 endpoint,
                 json=data,
