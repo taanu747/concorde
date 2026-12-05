@@ -58,6 +58,16 @@ def execute_query(conn, query, params=(), commit=False):
             except Exception: pass
         raise e
 
+def get_latest_payload_data(conn):
+    """Fetch the latest stored aircraft payload dictionary from the database."""
+    try:
+        res = execute_query(conn, "SELECT payload FROM latest_payload WHERE id = 1")
+        if res and res[0].get('payload'):
+            return json.loads(res[0]['payload'])
+    except Exception as e:
+        print(f"Error reading latest_payload: {e}")
+    return {}
+
 app = Flask(__name__)
 FEEDER_SECRET = os.environ.get("FEEDER_SECRET", "changeme")
 
@@ -861,19 +871,19 @@ def get_analytics_dashboard():
                             avg_alt = round(float(res_stats[0]['avg_alt']))
                 
                 if avg_drift == 0.0:
-                    with lock:
-                        aircraft_dict = latest_payload.get('aircraft', {})
-                        target_list = aircraft_dict.values() if isinstance(aircraft_dict, dict) else (aircraft_dict if isinstance(aircraft_dict, list) else [])
-                        diffs = []
-                        for p in target_list:
-                            trk = p.get('track')
-                            hdg = p.get('mag_heading') if p.get('mag_heading') is not None else p.get('heading')
-                            if trk is not None and hdg is not None:
-                                d = abs(float(trk) - float(hdg))
-                                if d > 180: d = 360 - d
-                                if d > 0: diffs.append(d)
-                        if diffs: avg_drift = round(sum(diffs) / len(diffs), 1)
-                        else: avg_drift = 7.4
+                    live_payload = get_latest_payload_data(conn)
+                    aircraft_dict = live_payload.get('aircraft', {})
+                    target_list = aircraft_dict.values() if isinstance(aircraft_dict, dict) else (aircraft_dict if isinstance(aircraft_dict, list) else [])
+                    diffs = []
+                    for p in target_list:
+                        trk = p.get('track')
+                        hdg = p.get('mag_heading') if p.get('mag_heading') is not None else p.get('heading')
+                        if trk is not None and hdg is not None:
+                            d = abs(float(trk) - float(hdg))
+                            if d > 180: d = 360 - d
+                            if d > 0: diffs.append(d)
+                    if diffs: avg_drift = round(sum(diffs) / len(diffs), 1)
+                    else: avg_drift = 7.4
             except Exception as e:
                 print(f"Analytics drift/alt batch query error: {e}")
 
@@ -1060,19 +1070,19 @@ def ai_copilot_query():
             candidates = [t for t in tokens if t not in stop_words and (any(c.isdigit() for c in t) or bool(re.match(r'^[A-F0-9]{6}$', t)))]
             
             if candidates and not aircraft_state:
+                live_payload = get_latest_payload_data(conn)
+                aircraft_dict = live_payload.get('aircraft', {})
+                target_list = aircraft_dict.values() if isinstance(aircraft_dict, dict) else (aircraft_dict if isinstance(aircraft_dict, list) else [])
                 for cand_raw in candidates:
                     cand = cand_raw.strip()
                     # Search live payload first
-                    with lock:
-                        aircraft_dict = latest_payload.get('aircraft', {})
-                        target_list = aircraft_dict.values() if isinstance(aircraft_dict, dict) else (aircraft_dict if isinstance(aircraft_dict, list) else [])
-                        for p in target_list:
-                            cs = (p.get('flight') or p.get('callsign') or '').strip().upper()
-                            hx = (p.get('hex') or '').strip().upper()
-                            if cand == cs or cand == hx or (len(cand) >= 4 and (cand in cs or cand in hx)):
-                                aircraft_state = p
-                                extracted_callsign = cand
-                                break
+                    for p in target_list:
+                        cs = (p.get('flight') or p.get('callsign') or '').strip().upper()
+                        hx = (p.get('hex') or '').strip().upper()
+                        if cand == cs or cand == hx or (len(cand) >= 4 and (cand in cs or cand in hx)):
+                            aircraft_state = p
+                            extracted_callsign = cand
+                            break
                     
                     if aircraft_state: break
                     

@@ -4,18 +4,18 @@ import requests
 import argparse
 import random
 
-# Real aircraft hex codes from your database so models show up!
+# real hex codes from database
 HEX_CODES = ["aa3487", "a4fa61", "a7a809", "a00001", "a00002"]
 
 def generate_mock_data():
-    # Base location (New York City area)
+    # its near NYC
     base_lat = 40.7128
     base_lon = -74.0060
     
     aircraft = []
     
     for i, hex_code in enumerate(HEX_CODES):
-        # Move them slightly based on time to simulate flight
+        # move them slightly based on time to simulate flight
         offset = (time.time() % 1000) / 10000.0
         lat = base_lat + (random.random() * 0.5 - 0.25) + offset
         lon = base_lon + (random.random() * 0.5 - 0.25) + offset
@@ -52,7 +52,7 @@ def main():
                 "Content-Type": "application/json", 
                 "Authorization": f"Bearer {args.secret}"
             }
-            # Ensure URL doesn't have a trailing slash
+            # make sure url doesnt have a trailing slash
             url = f"{args.target_url.rstrip('/')}/api/update"
             response = requests.post(url, json=data, headers=headers, timeout=5)
             
@@ -64,7 +64,7 @@ def main():
         except Exception as e:
             print(f"⚠️ Network error: {e}")
             
-        # Send data every 3 seconds
+        # post data every 3 sec
         time.sleep(3)
 
 if __name__ == "__main__":

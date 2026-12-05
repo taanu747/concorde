@@ -37,7 +37,7 @@ You will need the `Server URL` (e.g., `https://your-app.onrender.com`) and the s
 source venv/bin/activate
 
 # Start the feeder manually
-python3 feeder.py --target-url https://[YOUR-SERVER-URL] --secret [YOUR-SECRET-KEY]
+python3 feeder.py --target-url https://[YOUR_BACKEND_URL] --secret [YOUR-SECRET-KEY]
 ```
 If successful, you will see output like `Pushed 42 planes -> OK` every 1.5 seconds. Check the live website to see your planes! Once confirmed, press `Ctrl+C` to stop the manual test.
 
