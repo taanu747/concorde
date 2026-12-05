@@ -1,6 +1,6 @@
 # SkySync Flight Tracker
 
-**SkySync** is a real-time ADS-B flight tracker and airspace intelligence web application built for the **Congressional App Challenge**. Powered by a Raspberry Pi + RTL-SDR 1090 MHz radio receiver and a cloud-backed analytics engine, SkySync goes beyond showing where planes are to help users understand the **why** behind air traffic—combining live telemetry, NEXRAD weather radar, animated atmospheric wind streamlines, FAA aeronautical charts, 7-day flight corridors, and an integrated AI Airspace Co-Pilot.
+**SkySync** is a real-time ADS-B flight tracker and airspace intelligence web application. Powered by a Raspberry Pi + RTL-SDR 1090 MHz radio receiver, SkySync goes beyond showing where planes are to help users understand the **why** behind air traffic—combining live telemetry, NEXRAD weather radar, animated atmospheric wind streamlines, FAA aeronautical charts, 7-day flight corridors, and an integrated AI Airspace Co-Pilot.
 
 **Live Demo:** https://flight-tracker-8qg2.onrender.com
 
@@ -24,13 +24,13 @@
 - **Frontend:** Vanilla JavaScript, HTML5 Canvas, CSS3, [Leaflet.js](https://leafletjs.com/), `Leaflet.heat`
 - **External Data & Overlays:** OpenSky Network aircraft metadata, IEM NEXRAD radar, Open-Meteo wind API, FAA ArcGIS aeronautical tiles, AviationStack routes
 
-For a full technical breakdown, database schema, and API reference, see [ARCHITECTURE.md](ARCHITECTURE.md).
+For a full technical breakdown, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 
 ## Running Locally
 
-SkySync automatically uses a local SQLite database if `DATABASE_URL` is not set, so you can run and test the entire web app locally in under a minute—no Raspberry Pi or external database required.
+SkySync automatically uses a local SQLite database if `DATABASE_URL` is not set, so you can run and test the entire web app locally in under a minute, no Raspberry Pi or external database required.
 
 ### Prerequisites
 - Python 3.9+
@@ -109,8 +109,6 @@ concorde/
     └── templates/
         └── index.html
 ```
-
----
 
 ## License
 
