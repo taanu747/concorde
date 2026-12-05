@@ -38,9 +38,9 @@ def generate_mock_data():
     }
 
 def main():
-    parser = argparse.ArgumentParser(description="Mock Feeder for Vercel/Supabase")
-    parser.add_argument("--target-url", required=True, help="Your Vercel URL (e.g. https://your-project.vercel.app)")
-    parser.add_argument("--secret", required=True, help="Your FEEDER_SECRET")
+    parser = argparse.ArgumentParser(description="Mock Feeder for Vercel/Supabase/render")
+    parser.add_argument("--target-url", required=True, help="Your render url")
+    parser.add_argument("--secret", required=True, help="Your FEEDER_SECRET or auth token")
     args = parser.parse_args()
 
     print(f"Sending mock data to {args.target_url}/api/update...")
@@ -57,7 +57,7 @@ def main():
             response = requests.post(url, json=data, headers=headers, timeout=5)
             
             if response.status_code == 200:
-                print(f"✅ Successfully sent 5 mock planes to Vercel (which saves to Supabase)")
+                print(f"✅ Successfully sent 5 mock planes to Render or Vercel depending on which one is being used (which saves to Supabase)")
             else:
                 print(f"❌ Failed! Status {response.status_code}: {response.text}")
                 

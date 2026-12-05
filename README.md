@@ -102,7 +102,7 @@ concorde/
     ├── app.py
     ├── mock_feeder.py
     ├── requirements.txt
-    ├── vercel.json
+    ├── vercel.json              # i dont need this anymore; fallback option if render is down
     ├── static/
     │   ├── app.js
     │   └── style.css

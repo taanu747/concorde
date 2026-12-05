@@ -27,7 +27,7 @@ concorde/
     ├── aircraftDatabase.csv         # OpenSky Network aircraft metadata database (~94 MB, ICAO24 mappings)
     ├── aircraft_history.db          # Local SQLite development database (auto-created if Postgres not configured)
     ├── requirements.txt             # Backend dependencies (flask, psycopg2, requests)
-    ├── vercel.json                  # Vercel serverless deployment routing configuration
+    ├── vercel.json                  # Vercel serverless deployment routing configuration (not needed but there as fallback)
     ├── static/                      # Frontend Assets & Client Logic
     │   ├── app.js                   # Primary Leaflet map engine, polling loop, search & AI Co-Pilot UI
     │   └── style.css                # Custom glassmorphic CSS styling, responsive desktop/mobile rules
