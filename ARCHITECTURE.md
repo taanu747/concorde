@@ -4,10 +4,10 @@
 ---
 
 ## 1. Overview & Vision
-**SkySync** is an advanced real-time ADS-B flight tracker and AI-powered airspace intelligence engine created for the **Congressional App Contest**.
+**SkySync** is an advanced ADS-B flight tracker built for the **Congressional App Contest**.
 
 ### Problem & Solution Statement
-> *"Air traffic affects almost everyone, but most flight trackers just show planes and where they are going. This tracker helps people understand the **WHY** in air traffic—using live weather radar, wind vectors, 7-day historical database analytics, and an integrated AI Airspace Co-Pilot."*
+> *"Air traffic affects almost everyone, but most flight trackers just show planes and where they are going. This tracker helps people understand the **WHY** in air traffic—using live weather radar, wind vectors, 7-day historical database analytics, and an integrated AI helper."*
 
 ---
 
